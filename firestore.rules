@@ -1,0 +1,147 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidCurrency(c) {
+      return c is string && (c == 'INR' || c == 'USDT');
+    }
+
+    function isValidSettings(s) {
+      return s is map
+        && s.keys().hasAll([
+          'startingCapital',
+          'capitalCurrency',
+          'tradeCount',
+          'profitPerWinPct',
+          'lossPerFailPct',
+          'tpTargetPct',
+          'displayCurrency',
+          'usdtInrRate',
+          'autoUpdateRate'
+        ])
+        && s.keys().hasOnly([
+          'startingCapital',
+          'capitalCurrency',
+          'tradeCount',
+          'profitPerWinPct',
+          'lossPerFailPct',
+          'tpTargetPct',
+          'displayCurrency',
+          'usdtInrRate',
+          'autoUpdateRate'
+        ])
+        && s.startingCapital is number && s.startingCapital >= 0 && s.startingCapital <= 1000000000000
+        && isValidCurrency(s.capitalCurrency)
+        && s.tradeCount is number && s.tradeCount >= 1 && s.tradeCount <= 500
+        && s.profitPerWinPct is number && s.profitPerWinPct >= 0 && s.profitPerWinPct <= 10000
+        && s.lossPerFailPct is number && s.lossPerFailPct >= 0 && s.lossPerFailPct <= 100
+        && s.tpTargetPct is number && s.tpTargetPct >= 0 && s.tpTargetPct <= 10000
+        && isValidCurrency(s.displayCurrency)
+        && s.usdtInrRate is number && s.usdtInrRate > 0 && s.usdtInrRate <= 1000000
+        && s.autoUpdateRate is bool;
+    }
+
+    function isValidTradeItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'status', 'logic', 'mistake'])
+        && item.keys().hasOnly(['id', 'status', 'logic', 'mistake'])
+        && isValidId(item.id)
+        && item.status is string && (item.status == 'pending' || item.status == 'win' || item.status == 'loss')
+        && item.logic is string && item.logic.size() <= 2000
+        && item.mistake is string && item.mistake.size() <= 2000;
+    }
+
+    function isValidJournalAccount(data, userId) {
+      return data is map
+        && data.keys().hasAll(['ownerId', 'name', 'settings', 'trades', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'settings', 'trades', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && isValidSettings(data.settings)
+        && data.trades is list && data.trades.size() >= 1 && data.trades.size() <= 500
+        && isValidTradeItem(data.trades[0])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data is map
+        && data.keys().hasAll(['ownerId', 'activeAccountId', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'activeAccountId', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidId(data.activeAccountId)
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: Private Trading Journals ---
+    match /users/{userId}/journals/{accountId} {
+      allow get: if isOwner(userId) && isValidId(accountId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isOwner(userId)
+        && isValidId(accountId)
+        && isValidJournalAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(accountId)
+        && existing().ownerId == request.auth.uid
+        && isValidJournalAccount(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'settings', 'trades', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(accountId) && existing().ownerId == request.auth.uid;
+    }
+
+    // --- Collection: Private User Preferences ---
+    match /users/{userId}/meta/{docId} {
+      allow get: if isOwner(userId) && docId == 'preferences' && existing().ownerId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && docId == 'preferences'
+        && isValidUserPreferences(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && docId == 'preferences'
+        && existing().ownerId == request.auth.uid
+        && isValidUserPreferences(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['activeAccountId', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && docId == 'preferences' && existing().ownerId == request.auth.uid;
+    }
+  }
+}

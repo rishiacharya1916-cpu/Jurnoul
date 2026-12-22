@@ -1,0 +1,8 @@
+{
+  "appId": "com.journal.planner",
+  "appName": "JOURNAL",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#f4f5f8"
+  }
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="JOURNAL">
+  <defs>
+    <radialGradient id="bgGlow" cx="52%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#17305f" />
+      <stop offset="52%" stop-color="#0b162d" />
+      <stop offset="100%" stop-color="#050a16" />
+    </radialGradient>
+    <radialGradient id="arrowAura" cx="52%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#2d7eff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0d1b36" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="arrowTop" x1="110" y1="360" x2="395" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e40af" />
+      <stop offset="35%" stop-color="#2563eb" />
+      <stop offset="70%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#93c5fd" />
+    </linearGradient>
+    <linearGradient id="arrowSide" x1="130" y1="380" x2="390" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0e2258" />
+      <stop offset="55%" stop-color="#173d91" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="gloss" x1="140" y1="150" x2="365" y2="135" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#bfdbfe" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.2" />
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020612" flood-opacity="0.7" />
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bgGlow)" />
+  <rect width="512" height="512" rx="108" fill="url(#arrowAura)" />
+  <rect x="4" y="4" width="504" height="504" rx="104" fill="none" stroke="#3b82f6" stroke-opacity="0.16" stroke-width="3" />
+  <g filter="url(#shadow)">
+    <!-- 3D Extruded Bottom/Side Layer -->
+    <path d="M126 392 C110 388 103 371 112 355 L178 242 C188 225 211 223 224 238 L266 286 L316 206 L278 193 C262 187 264 162 281 157 L384 128 C399 124 414 136 413 152 L404 256 C402 273 381 280 369 267 L345 241 L287 344 C277 361 253 364 240 349 L204 307 L157 383 C149 394 137 396 126 392 Z" fill="url(#arrowSide)" transform="translate(8, 16)" />
+    <!-- Primary Glossy Arrow Face -->
+    <path d="M126 376 C110 371 103 354 112 338 L178 224 C188 207 211 205 224 220 L266 268 L316 188 L278 175 C262 169 264 144 281 139 L384 110 C399 106 414 118 413 134 L404 238 C402 255 381 262 369 249 L345 223 L287 326 C277 343 253 346 240 331 L204 289 L157 365 C149 376 137 380 126 376 Z" fill="url(#arrowTop)" />
+    <!-- Crisp Top Edge Highlight -->
+    <path d="M124 344 L184 238 C191 226 207 224 217 235 L264 286 L268 279 L223 227 C211 214 190 216 181 231 L118 339 C116 343 121 347 124 344 Z M285 148 L385 119 C394 116 403 122 404 130 L404 137 C402 129 393 124 385 127 L287 156 C279 158 278 164 277 164 C273 158 277 150 285 148 Z" fill="url(#gloss)" />
+  </g>
+</svg>

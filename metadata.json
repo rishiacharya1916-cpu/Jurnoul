@@ -1,0 +1,6 @@
+{
+  "name": "JOURNAL",
+  "description": "Multi-account compounding trading planner, trade sheet, and logic & mistakes journal with live USDT/INR rate tracking and offline backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

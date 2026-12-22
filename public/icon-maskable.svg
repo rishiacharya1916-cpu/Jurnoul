@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="JOURNAL">
+  <defs>
+    <radialGradient id="bgGlowM" cx="52%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#17305f" />
+      <stop offset="52%" stop-color="#0b162d" />
+      <stop offset="100%" stop-color="#050a16" />
+    </radialGradient>
+    <radialGradient id="arrowAuraM" cx="52%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#2d7eff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0d1b36" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="arrowTopM" x1="110" y1="360" x2="395" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e40af" />
+      <stop offset="35%" stop-color="#2563eb" />
+      <stop offset="70%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#93c5fd" />
+    </linearGradient>
+    <linearGradient id="arrowSideM" x1="130" y1="380" x2="390" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0e2258" />
+      <stop offset="55%" stop-color="#173d91" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <filter id="shadowM" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020612" flood-opacity="0.7" />
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGlowM)" />
+  <rect width="512" height="512" fill="url(#arrowAuraM)" />
+  <g transform="translate(256 256) scale(0.72) translate(-256 -256)" filter="url(#shadowM)">
+    <path d="M126 392 C110 388 103 371 112 355 L178 242 C188 225 211 223 224 238 L266 286 L316 206 L278 193 C262 187 264 162 281 157 L384 128 C399 124 414 136 413 152 L404 256 C402 273 381 280 369 267 L345 241 L287 344 C277 361 253 364 240 349 L204 307 L157 383 C149 394 137 396 126 392 Z" fill="url(#arrowSideM)" transform="translate(8, 16)" />
+    <path d="M126 376 C110 371 103 354 112 338 L178 224 C188 207 211 205 224 220 L266 268 L316 188 L278 175 C262 169 264 144 281 139 L384 110 C399 106 414 118 413 134 L404 238 C402 255 381 262 369 249 L345 223 L287 326 C277 343 253 346 240 331 L204 289 L157 365 C149 376 137 380 126 376 Z" fill="url(#arrowTopM)" />
+  </g>
+</svg>

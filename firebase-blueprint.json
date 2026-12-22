@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "TradeEntry": {
+      "title": "TradeEntry",
+      "description": "A single trade row within a trading journal account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "win", "loss"]
+        },
+        "logic": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "mistake": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "required": ["id", "status", "logic", "mistake"]
+    },
+    "AccountSettings": {
+      "title": "AccountSettings",
+      "description": "Compounding planner settings for a trading journal account.",
+      "type": "object",
+      "properties": {
+        "startingCapital": {
+          "type": "number"
+        },
+        "capitalCurrency": {
+          "type": "string",
+          "enum": ["INR", "USDT"]
+        },
+        "tradeCount": {
+          "type": "number"
+        },
+        "profitPerWinPct": {
+          "type": "number"
+        },
+        "lossPerFailPct": {
+          "type": "number"
+        },
+        "tpTargetPct": {
+          "type": "number"
+        },
+        "displayCurrency": {
+          "type": "string",
+          "enum": ["INR", "USDT"]
+        },
+        "usdtInrRate": {
+          "type": "number"
+        },
+        "autoUpdateRate": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "startingCapital",
+        "capitalCurrency",
+        "tradeCount",
+        "profitPerWinPct",
+        "lossPerFailPct",
+        "tpTargetPct",
+        "displayCurrency",
+        "usdtInrRate",
+        "autoUpdateRate"
+      ]
+    },
+    "JournalAccount": {
+      "title": "JournalAccount",
+      "description": "A user-owned trading journal account with planner settings and synced trade entries.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "settings": {
+          "$ref": "#/entities/AccountSettings"
+        },
+        "trades": {
+          "type": "array",
+          "description": "Bounded list of up to 500 trade entries synced with Planner and Logic & Mistakes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "settings", "trades", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Stores the user's currently selected active trading journal account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeAccountId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "activeAccountId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/journals/{accountId}": {
+      "schema": { "$ref": "#/entities/JournalAccount" },
+      "description": "Private trading journal accounts owned by a specific authenticated user."
+    },
+    "/users/{userId}/meta/{docId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Private user preference document storing activeAccountId (docId = 'preferences')."
+    }
+  }
+}
